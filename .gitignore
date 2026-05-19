@@ -1,0 +1,30 @@
+# Dependencias
+node_modules/
+package-lock.json
+
+# Distribución
+dist/
+*.exe
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+
+# Base de datos
+*.db
+database/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.sublime-*"dist/" 
+"*.exe" 
+".env" 

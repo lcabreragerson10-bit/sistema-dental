@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- =========================================== -->
+    <!-- SECCIÓN 1: TÍTULO Y METADATOS               -->
+    <!-- =========================================== -->
+    <title>Sistema Dental</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="./build/icon.png">
+</head>
+<body>
+    <!-- =========================================== -->
+    <!-- SECCIÓN 2: CONTENEDOR PRINCIPAL             -->
+    <!-- =========================================== -->
+    <div class="app-container">
+        
+        <!-- ======================================= -->
+        <!-- SECCIÓN 3: HEADER - LOGO Y CONTROLES    -->
+        <!-- ======================================= -->
+        <div class="app-header">
+            <!-- 3.1: LOGO Y TÍTULO -->
+            <div class="logo-area">
+                <img src="./build/icon.png" alt="Logo" class="logo" id="logoPrincipal">
+                <h1>Sistema Dental</h1>
+            </div>
+
+
+
+            <div class="header-actions">
+                <!-- 3.2.0: NUEVO BOTÓN OCULTAR ESTADÍSTICAS -->
+                <button class="btn-header" id="btnToggleStats" title="Ocultar/Mostrar estadísticas">
+                    <i class="fas fa-chart-pie"></i>
+                </button>
+                <!-- 3.2.1: TOGGLE MODO OSCURO/CLARO -->
+                <div class="theme-toggle">
+                    <label class="switch">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="slider">
+                            <i class="fas fa-sun"></i>
+                            <i class="fas fa-moon"></i>
+                        </span>
+                    </label>
+                </div>
+                <!-- 3.2.2: BOTÓN NUEVO PACIENTE -->
+                <button class="btn-header" id="btnNuevoPaciente" title="Nuevo paciente">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ======================================= -->
+        <!-- SECCIÓN 4: INDICADOR DE EDICIÓN         -->
+        <!-- ======================================= -->
+        <div id="edit-indicator" class="edit-indicator" style="display: none;">
+            <div class="edit-indicator-content">
+                <i class="fas fa-edit"></i>
+                <span id="edit-indicator-text">EDITANDO: </span>
+                <div class="edit-actions">
+                    <button id="btnGuardarEdicion" class="btn btn-sm btn-success">
+                        <i class="fas fa-save"></i> Guardar
+                    </button>
+                    <button id="btnCancelarEdicionGlobal" class="btn btn-sm btn-danger">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================================= -->
+        <!-- SECCIÓN 5: CONTENIDO PRINCIPAL          -->
+        <!-- ======================================= -->
+        <div class="main-content">
+            <!-- =================================== -->
+            <!-- SECCIÓN 6: SIDEBAR - LISTA PACIENTES -->
+            <!-- =================================== -->
+            <div class="sidebar">
+                <!-- 6.1: ENCABEZADO SIDEBAR (FIJO) -->
+                <div class="sidebar-header">
+                    <h3><i class="fas fa-users"></i> Pacientes</h3>
+                    <span class="badge" id="totalPacientesSidebar">0</span>
+                </div>
+            
+                <!-- 6.2: BUSCADOR (FIJO) -->
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="buscarpaciente" placeholder="Buscar paciente...">
+                </div>
+            
+                <!-- 6.3: CONTENEDOR DE LISTA (CON SCROLL) -->
+                <div class="pacientes-list" id="listaPacientesContainer"></div>
+            
+                <!-- 6.4: ESTADÍSTICAS (FIJAS ABAJO) -->
+                <div class="sidebar-stats">
+                    <h4><i class="fas fa-chart-bar"></i> Estadísticas</h4>
+                
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-users"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statTotalPacientes">0</span>
+                                <span class="stat-label">Total Pacientes</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-calendar-day"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statPacientesHoy">0</span>
+                                <span class="stat-label">Registrados Hoy</span>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <!-- Paciente Seleccionado -->
+                    <div class="selected-patient-stats" id="selectedPatientStats" style="display: none;">
+                        <h5><i class="fas fa-user"></i> Paciente Seleccionado</h5>
+                        <div class="selected-patient-info">
+                            <div class="selected-patient-name" id="selectedPatientName">-</div>
+                            <div class="selected-patient-code" id="selectedPatientCode">-</div>
+                        </div>
+                        <div class="selected-patient-saldo">
+                            <div class="saldo-label">Saldo Pendiente</div>
+                            <div class="saldo-value" id="selectedPatientSaldo">Q0.00</div>
+                        </div>
+                        <div class="payment-progress">
+                            <div class="progress-label">
+                                <span>Abonado</span>
+                                <span id="progressPercentage">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                            </div>
+                            <div class="progress-details">
+                                <span>Pagado: <strong id="paidAmount">Q0.00</strong></span>
+                                <span>Total: <strong id="totalAmount">Q0.00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <!-- Mensaje sin selección -->
+                    <div class="no-patient-selected" id="noPatientSelected">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Selecciona un paciente para ver su saldo</span>
+                    </div>
+                
+                    <!-- Último paciente -->
+                    <div class="stat-last-patient">
+                        <i class="fas fa-clock"></i>
+                        <span>Último paciente: <strong id="statUltimoPaciente">-</strong></span>
+                        <span class="stat-time" id="statUltimaHora">-</span>
+                    </div>
+                </div>
+            </div> <!-- FIN DEL SIDEBAR -->
+                    
+            <!-- =================================== -->
+            <!-- SECCIÓN 7: ÁREA DE FORMULARIOS      -->
+            <!-- =================================== -->
+            <div class="forms-area">
+                
+                <!-- PESTAÑAS -->
+                <div class="form-tabs">
+                    <button class="tab-button active" data-target="form1-content">
+                        <i class="fas fa-user-md"></i> Datos Paciente
+                    </button>
+                    <button class="tab-button" data-target="form2-content">
+                        <i class="fas fa-notes-medical"></i> Historia Médica
+                    </button>
+                    <button class="tab-button" data-target="form3-content">
+                        <i class="fas fa-tooth"></i> Plan Tratamiento
+                    </button>
+                    <button class="tab-button" data-target="form4-content">
+                        <i class="fas fa-x-ray"></i> Radiografías
+                    </button>
+                </div>
+                
+                <!-- BOTONES PARA NUEVOS PACIENTES (SOLO APARECEN FUERA DE EDICIÓN) -->
+                <div class="new-patient-actions" id="newPatientActions">
+                    <div class="action-buttons">
+                        <button class="btn-action btn-save" id="btnGuardarNuevoPaciente">
+                            <i class="fas fa-save"></i> 
+                            <span>Guardar Nuevo</span>
+                            <span class="shortcut-hint">Ctrl+S</span>
+                        </button>
+                        <button class="btn-action btn-clear" id="btnLimpiarFormulario">
+                            <i class="fas fa-eraser"></i> 
+                            <span>Limpiar Todo</span>
+                            <span class="shortcut-hint">Ctrl+L</span>
+                        </button>
+                    </div>
+                    <div class="info-message">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Completa los datos del nuevo paciente</span>
+                    </div>
+                </div>
+                <!-- =============================== -->
+                <!-- FORM 1 - DATOS PACIENTE -->
+                <!-- =============================== -->
+                <div id="form1-content" class="form-content active">
+                    <form id="form1">
+                        <!-- 9.1: DATOS DEL PACIENTE -->
+                        <div class="section-group">
+                            <h3><i class="fas fa-user"></i> Datos del Paciente</h3>
+                            <div class="compact-grid">
+                                <div class="compact-row">
+                                    <label><i class="fas fa-id-badge"></i> Código</label>
+                                    <div class="input-group">
+                                        <input type="text" id="CodigoPaciente" placeholder="ASD-12345" readonly>
+                                        <button type="button" id="btnGenerarCodigo" class="btn-icon-small" title="Nuevo código">
+                                            <i class="fas fa-redo"></i>
+                                        </button>
+                                    </div>
+                                    <small class="field-hint">Formato: 3 letras + 5 números</small>
+                                </div>
+                                
+                                <div class="compact-row">
+                                    <label><i class="fas fa-calendar"></i> Fecha Registro</label>
+                                    <input type="datetime-local" id="fechaRegistro">
+                                </div>
+                                
+                                <div class="compact-row">
+                                    <label class="required"><i class="fas fa-venus-mars"></i> Sexo *</label>
+                                    <select id="sexo" required>
+                                        <option value="">Seleccionar</option>
+                                        <option value="M">Masculino</option>
+                                        <option value="F">Femenino</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="compact-row">
+                                    <label class="required"><i class="fas fa-user"></i> Primer Nombre *</label>
+                                    <input type="text" id="primerNombre" required>
+                                </div>
+                                
+                                <div class="compact-row">
+                                    <label><i class="fas fa-user"></i> Segundo Nombre</label>
+                                    <input type="text" id="segundoNombre">
+                                </div>
+                                
+                                <div class="compact-row">
+                                    <label class="required"><i class="fas fa-user"></i> Apellidos *</label>
+                                    <input type="text" id="apellidos" required>
+                                </div>
+                                
+                                <div class="compact-row">
+                                    <label class="required"><i class="fas fa-birthday-cake"></i> Edad *</label>
+                                    <input type="number" id="edad" required min="0" max="120">
+                                </div>
+                                
+                                <div class="compact-row">
+                                    <label><i class="fas fa-phone"></i> Teléfono</label>
+                                    <input type="tel" id="telefono">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 9.2: INFORMACIÓN ADICIONAL -->
+                        <div class="section-group">
+                            <h3><i class="fas fa-info-circle"></i> Información Adicional</h3>
+                            <div class="compact-grid">
+                                <div class="compact-row">
+                                    <label><i class="fas fa-map-marker-alt"></i> Originario</label>
+                                    <input type="text" id="origen">
+                                </div>
+                                <div class="compact-row">
+                                    <label><i class="fas fa-home"></i> Dirección</label>
+                                    <input type="text" id="direccion">
+                                </div>
+                                <div class="compact-row">
+                                    <label><i class="fas fa-id-card"></i> DPI</label>
+                                    <input type="text" id="dpiPaciente" placeholder="1234 56789 0101">
+                                </div>
+                                <div class="compact-row">
+                                    <label><i class="fas fa-briefcase"></i> Ocupación</label>
+                                    <select id="ocupacion">
+                                        <option value="">Seleccionar</option>
+                                        <option value="estudiante">Estudiante</option>
+                                        <option value="empleado">Empleado</option>
+                                        <option value="independiente">Independiente</option>
+                                        <option value="jubilado">Jubilado</option>
+                                    </select>
+                                </div>
+                                <div class="compact-row">
+                                    <label><i class="fas fa-envelope"></i> Email</label>
+                                    <input type="email" id="email">
+                                </div>
+                                <div class="compact-row">
+                                    <label><i class="fas fa-heart"></i> Estado Civil</label>
+                                    <select id="estadoCivil">
+                                        <option value="">Seleccionar</option>
+                                        <option value="soltero">Soltero/a</option>
+                                        <option value="casado">Casado/a</option>
+                                        <option value="divorciado">Divorciado/a</option>
+                                        <option value="viudo">Viudo/a</option>
+                                        <option value="union">Unión Libre</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 9.3: PERSONA RESPONSABLE -->
+                        <div class="section-group" id="responsable-section">
+                            <h3><i class="fas fa-user-friends"></i> Persona Responsable</h3>
+                            <div class="compact-grid">
+                                <div class="compact-row">
+                                    <label><i class="fas fa-user-tie"></i> Nombre</label>
+                                    <input type="text" id="nombrePr">
+                                </div>
+                                <div class="compact-row">
+                                    <label><i class="fas fa-id-card"></i> DPI Responsable</label>
+                                    <input type="text" id="dpiPr">
+                                </div>
+                                <div class="compact-row">
+                                    <label><i class="fas fa-venus-mars"></i> Sexo</label>
+                                    <select id="sexoPr">
+                                        <option value="">Seleccionar</option>
+                                        <option value="M">Masculino</option>
+                                        <option value="F">Femenino</option>
+                                    </select>
+                                </div>
+                                <div class="compact-row">
+                                    <label><i class="fas fa-birthday-cake"></i> Edad</label>
+                                    <input type="number" id="edadPr" min="18" max="120">
+                                </div>
+                                <div class="compact-row">
+                                    <label><i class="fas fa-family"></i> Parentesco</label>
+                                    <select id="parentesco">
+                                        <option value="">Seleccionar</option>
+                                        <option value="padre">Padre</option>
+                                        <option value="madre">Madre</option>
+                                        <option value="conyuge">Cónyuge</option>
+                                        <option value="hijo">Hijo/a</option>
+                                        <option value="hermano">Hermano/a</option>
+                                        <option value="otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="compact-row">
+                                    <label><i class="fas fa-phone-alt"></i> Teléfono</label>
+                                    <input type="tel" id="telefonoPr">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- =============================== -->
+                <!-- FORM 2 - HISTORIA MÉDICA -->
+                <!-- =============================== -->
+                <div id="form2-content" class="form-content">
+                    <form id="form2">
+                        <div class="section-group">
+                            <h3><i class="fas fa-notes-medical"></i> Historia Médica</h3>
+                            
+                            <div class="compact-grid single-column">
+                                <div class="compact-row">
+                                    <label><i class="fas fa-pills"></i> ¿Estás tomando algún medicamento?</label>
+                                    <textarea id="medicamentosActuales" rows="3" placeholder="Especifica los medicamentos..."></textarea>
+                                </div>
+                                
+                                <div class="compact-row">
+                                    <label><i class="fas fa-exclamation-triangle"></i> Condiciones médicas</label>
+                                    <div class="checkbox-grid">
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" class="medical-condition" value="Diabetes">
+                                            <span class="checkbox-custom"></span>
+                                            <span class="checkbox-label">Diabetes</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" class="medical-condition" value="Problemas del Corazón">
+                                            <span class="checkbox-custom"></span>
+                                            <span class="checkbox-label">Problemas del Corazón</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" class="medical-condition" value="Osteoporosis">
+                                            <span class="checkbox-custom"></span>
+                                            <span class="checkbox-label">Osteoporosis</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" class="medical-condition" value="Cáncer">
+                                            <span class="checkbox-custom"></span>
+                                            <span class="checkbox-label">Cáncer</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" class="medical-condition" value="VIH">
+                                            <span class="checkbox-custom"></span>
+                                            <span class="checkbox-label">VIH</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" class="medical-condition" value="Hepatitis">
+                                            <span class="checkbox-custom"></span>
+                                            <span class="checkbox-label">Hepatitis</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" class="medical-condition" value="Alergias/Medicamentos">
+                                            <span class="checkbox-custom"></span>
+                                            <span class="checkbox-label">Alergias/Medicamentos</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" class="medical-condition" value="Otra">
+                                            <span class="checkbox-custom"></span>
+                                            <span class="checkbox-label">Otra</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="compact-row">
+                                    <label><i class="fas fa-clipboard"></i> OBSERVACIONES</label>
+                                    <textarea id="observacionesMedicas" rows="4" placeholder="Observaciones adicionales..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- =============================== -->
+                <!-- FORM 3 - PLAN TRATAMIENTO -->
+                <!-- =============================== -->
+                <div id="form3-content" class="form-content">
+                    <form id="form3">
+                        <div class="section-group">
+                            <h3><i class="fas fa-tooth"></i> Plan de Tratamiento Dental</h3>
+                            
+                            <div class="table-container">
+                                <table class="tratamiento-table" id="tablaTratamiento">
+                                    <thead>
+                                        <tr>
+                                            <th>Pieza</th>
+                                            <th>Tratamiento</th>
+                                            <th>Precio (Q)</th>
+                                            <th>Abono (Q)</th>
+                                            <th>Fecha</th>
+                                            <th>Saldo</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tablaTratamientoBody"></tbody>
+                                    <tfoot>
+                                        <tr class="totales-row">
+                                            <td colspan="2" style="text-align: right;"><strong>TOTALES:</strong></td>
+                                            <td><strong id="totalPrecio">Q0.00</strong></td>
+                                            <td><strong id="totalAbono">Q0.00</strong></td>
+                                            <td></td>
+                                            <td><strong id="totalSaldo">Q0.00</strong></td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            
+                            <div class="table-controls">
+                                <button type="button" class="btn btn-primary" id="btnAgregarFila">
+                                    <i class="fas fa-plus"></i> Agregar Tratamiento
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="btnCalcularTotales">
+                                    <i class="fas fa-calculator"></i> Calcular Totales
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- =============================== -->
+                <!-- FORM 4 - RADIOGRAFÍAS -->
+                <!-- =============================== -->
+                <div id="form4-content" class="form-content">
+                    <form id="form4">
+                        <div class="section-group">
+                            <h3><i class="fas fa-x-ray"></i> Radiografías / Imágenes</h3>
+                            
+                            <div class="upload-section">
+                                <div class="upload-area" id="radiografiaUploadArea">
+                                    <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                                    <p>Arrastra radiografías o haz clic</p>
+                                    <small>JPG, PNG (Máx 20MB)</small>
+                                    <input type="file" id="radiografiaFileInput" multiple accept=".jpg,.jpeg,.png">
+                                </div>
+                            </div>
+                            
+                            <div class="compact-grid single-column">
+                                <div class="compact-row">
+                                    <label><i class="fas fa-comment"></i> Descripción</label>
+                                    <textarea id="descripcionRadiografia" rows="2" placeholder="Descripción de las radiografías..."></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="gallery-controls">
+                                <button type="button" class="btn btn-primary btn-sm" id="btnSeleccionarRadiografias">
+                                    <i class="fas fa-folder-open"></i> Seleccionar Archivos
+                                </button>
+                                <button type="button" class="btn btn-danger btn-sm" id="btnEliminarTodasRadiografias">
+                                    <i class="fas fa-trash"></i> Eliminar Todas
+                                </button>
+                            </div>
+                            
+                            <div class="radiografias-gallery" id="radiografiasGalleryGrid">
+                                <div class="empty-state">
+                                    <i class="fas fa-x-ray"></i>
+                                    <p>No hay radiografías</p>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+            </div> <!-- FIN DE FORMS-AREA -->
+        </div> <!-- FIN DE MAIN-CONTENT -->
+    </div> <!-- FIN DE APP-CONTAINER -->
+    
+    <!-- ======================================= -->
+    <!-- SECCIÓN 13: MODALES                     -->
+    <!-- ======================================= -->
+    
+    <!-- 13.1: MODAL MENÚ PACIENTE -->
+    <div id="modalMenuPaciente" class="modal menu-modal">
+        <div class="menu-content">
+            <div class="menu-header">
+                <span id="menuPacienteNombre">Paciente</span>
+                <button class="close-menu">&times;</button>
+            </div>
+            <div class="menu-items">
+                <button class="menu-item" id="menuEditar" title="Editar paciente">
+                    <i class="fas fa-edit"></i> 
+                    <span>Editar</span>
+                    <span class="option-badge">EDIT</span>
+                </button>
+                <button class="menu-item" id="menuVer" title="Ver detalles">
+                    <i class="fas fa-eye"></i> 
+                    <span>Visualizar</span>
+                    <span class="option-badge">VIEW</span>
+                </button>
+                <button class="menu-item" id="menuWhatsApp" title="Enviar recordatorio por WhatsApp">
+                <i class="fab fa-whatsapp"></i> 
+                <span>Recordatorio WhatsApp</span>
+                <span class="option-badge">WSP</span>
+                </button>
+                <button class="menu-item" id="menuPDF" title="Exportar a PDF">
+                    <i class="fas fa-file-pdf"></i> 
+                    <span>Exportar PDF</span>
+                    <span class="option-badge">PDF</span>
+                </button>
+                <button class="menu-item" id="menuCalendar" title="Agendar en Calendar">
+                    <i class="fas fa-calendar-plus"></i> 
+                    <span>Google Calendar</span>
+                    <span class="option-badge">GGL</span>
+                </button>
+                <button class="menu-item delete" id="menuEliminar" title="Eliminar paciente">
+                    <i class="fas fa-trash"></i> 
+                    <span>Eliminar</span>
+                    <span class="option-badge">DEL</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 13.2: MODAL VISTA PREVIA -->
+    <div id="modalVistaPrevia" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4><i class="fas fa-file-medical"></i> Historia Clínica Dental</h4>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="modalPacienteInfo"></div>
+        </div>
+    </div>
+    
+    <!-- 13.3: MODAL VISOR RADIOGRAFÍA -->
+    <div id="modalRadiografia" class="modal">
+        <div class="modal-content foto-modal">
+            <div class="modal-header">
+                <h4><i class="fas fa-x-ray"></i> Visor de Radiografía</h4>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="modalRadiografiaInfo"></div>
+        </div>
+    </div>
+    
+    <!-- 13.4: MODAL CONFIRMACIÓN -->
+    <div id="modalConfirmar" class="modal">
+        <div class="modal-content confirm-modal">
+            <div class="modal-header">
+                <h4><i class="fas fa-question-circle"></i> Confirmar Acción</h4>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmarMensaje" style="margin-bottom: 20px;"></p>
+                <div class="modal-actions">
+                    <button id="btnConfirmarAccion" class="btn btn-danger">Confirmar</button>
+                    <button id="btnCancelarAccion" class="btn btn-secondary">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ======================================= -->
+    <!-- SECCIÓN 14: SPINNER DE CARGA            -->
+    <!-- ======================================= -->
+    <div id="global-spinner" style="display: none;">
+        <div class="spinner-content">
+            <div class="spinner"></div>
+            <p>Procesando...</p>
+        </div>
+    </div>
+    
+    <!-- ======================================= -->
+    <!-- SECCIÓN 15: SCRIPTS                     -->
+    <!-- ======================================= -->
+    <script src="js/01-app.config.js"></script>
+    <script src="js/02-app.state.js"></script>
+    <script src="js/03-app.database.js"></script>
+    <script src="js/05-app.paciente.js"></script>
+    <script src="js/06-app.tratamiento.js"></script>
+    <script src="js/07-app.radiografia.js"></script>
+    <script src="js/08-app.pdf.js"></script>
+    <script src="js/09-app.calendar.js"></script>
+    <script src="js/11-app.whatsapp.js"></script>
+    <script src="js/04-app.ui.js"></script>
+    <script src="js/10-app.init.js"></script>
+    
+    
+</body>
+</html>
